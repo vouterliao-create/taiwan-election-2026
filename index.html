@@ -113,6 +113,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-stack-lg{height:26px;border-radius:6px}
 .ev-stack-lg span{font-size:12px;font-weight:600;color:#05070a;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden}
 .ev-stack-lg span+span{color:var(--color-fg)}
+.ev-selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel)}
+.ev-selinfo{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.ev-selinfo b{font-size:var(--cds-font-size-body)}
+.ev-enter{color:var(--ev-accent,#38bdf8);border-color:var(--ev-accent,#38bdf8)}
 @media print{.ev-modes{display:none}}
 </style>
 <script>// https://d3js.org v7.9.2 Copyright 2010-2026 Mike Bostock
@@ -228,7 +232,7 @@ window.dash = (function(){
   <div class="ev-mapgrid">
     <div class="ev-map" id="ev-map" data-draw="map" data-source="county geo"></div>
     <div class="ev-card ev-detail" id="ev-detail" data-source="county cand26 cand22">
-      <label class="ev-note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">點選地圖上的縣市（會放大顯示議員選區），或直接選擇：<select class="dash-select" data-draw="pick" data-source="county" aria-label="選擇縣市"></select></label>
+      <label class="ev-note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">點選地圖上的縣市查看資訊（點兩下進入議員選區），或直接選擇：<select class="dash-select" data-draw="pick" data-source="county" aria-label="選擇縣市"></select></label>
       <div data-draw="detail"></div>
     </div>
   </div>
@@ -603,7 +607,7 @@ dash.draw('map', (el) => {
     .style('cursor', 'pointer')
     .on('mousemove', (ev, f) => showTip(ev, by.get(f.properties.COUNTYNAME)))
     .on('mouseleave', () => tip.style('display', 'none'))
-    .on('click', (ev, f) => EV.pick(f.properties.COUNTYNAME));
+    .on('click', (ev, f) => EV.tapCounty(f.properties.COUNTYNAME));
   if (isChg){
     sel.filter(f => { const r = by.get(f.properties.COUNTYNAME); return r && r[pk + '_swing'] === null; })
       .style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '2 2');
@@ -631,6 +635,7 @@ dash.draw('map', (el) => {
     if (r && !isChg) t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(r ? EV.short(mode === 'win22' ? r.winner_party_2022 : r.winner_party) : '');
     if (r && isChg && r[pk + '_vote_change'] !== null) t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(EV.wan(r[pk + '_vote_change']));
   });
+  if (EV.selBar) EV.selBar(el);
 });
 
 dash.draw('detail', (el) => {
@@ -676,12 +681,31 @@ dash.draw('detail', (el) => {
 <script>
 EV.viewNow = () => EV.view || (window.innerWidth < 700 ? 'tile' : 'geo');
 EV.defaultSel = (rows) => { const c = rows.filter(r => r.margin_pp !== null).sort((a, b) => a.margin_pp - b.margin_pp)[0]; return c ? c.county : rows[0].county; };
-EV.pick = (name, fromSelect) => {
+EV.pick = (name) => {
+  EV.sel = name;
+  dash.draw('map'); dash.draw('detail'); dash.draw('pick');
+};
+EV.enter = (name) => {
   EV.sel = name; EV.zoom = name; EV.zoomAnim = true; EV.dsel = null; EV.zt = null;
   if (EV.syncZoomUI) EV.syncZoomUI();
   dash.draw('map'); dash.draw('detail'); dash.draw('pick'); dash.draw('council');
   const box = document.getElementById('ev-map-sec');
-  if (!fromSelect && box && window.innerWidth < 700) box.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (box && window.innerWidth < 700) box.scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+EV.tapCounty = (name) => {
+  const now = Date.now();
+  if (EV._lc && EV._lc.n === name && now - EV._lc.t < 450){ EV._lc = null; EV.enter(name); }
+  else { EV._lc = {n: name, t: now}; EV.pick(name); }
+};
+EV.selBar = (el) => {
+  const d = dash.data('county'); if (d.status !== 'ok' || !EV.sel) return;
+  const r = d.data.find(x => x.county === EV.sel); if (!r) return;
+  const bar = d3.select(el).append('div').attr('class', 'ev-selbar');
+  const t = bar.append('div').attr('class', 'ev-selinfo');
+  t.append('b').text(r.county);
+  t.append('span').text(r.winner + '（' + EV.short(r.winner_party) + '）' + EV.fmt(r.winner_pct, 'pct') + '%．領先 ' + EV.fmt(r.margin_pp, 'pct') + ' 個百分點' + (r.status ? '．' + r.status : ''));
+  bar.append('button').attr('type', 'button').attr('class', 'ev-vbtn ev-enter').text('進入議員選區 →').on('click', () => EV.enter(r.county));
+  bar.append('span').attr('class', 'ev-sub').text('或在地圖上點兩下');
 };
 EV.TILES = {'連江縣':[0,0],'台北市':[4,0],'基隆市':[5,0],'金門縣':[0,1],'桃園市':[3,1],'新北市':[4,1],'新竹市':[2,2],'新竹縣':[3,2],'宜蘭縣':[4,2],'苗栗縣':[2,3],'台中市':[3,3],'彰化縣':[2,4],'南投縣':[3,4],'花蓮縣':[4,4],'澎湖縣':[0,5],'雲林縣':[2,5],'嘉義縣':[3,5],'嘉義市':[2,6],'台東縣':[4,6],'台南市':[2,7],'高雄市':[3,7],'屏東縣':[3,8]};
 EV.drawTiles = (el, by, W, fill, isChg, pk, mode) => {
@@ -695,7 +719,7 @@ EV.drawTiles = (el, by, W, fill, isChg, pk, mode) => {
   const names = Object.keys(EV.TILES);
   const pos = n => { const [c, r] = EV.TILES[n]; return [c * (s + gap) + (c > 0 ? extra : 0), r * (s + gap)]; };
   const g = svg.selectAll('g.t').data(names).join('g').attr('class', 't').attr('transform', n => `translate(${pos(n)[0]},${pos(n)[1]})`).style('cursor', 'pointer')
-    .on('click', (ev, n) => EV.pick(n));
+    .on('click', (ev, n) => EV.tapCounty(n));
   g.append('rect').attr('width', s).attr('height', s).attr('rx', 6)
     .style('fill', n => fill(by.get(n)))
     .style('stroke', n => n === EV.sel ? 'var(--color-fg)' : (isChg && (by.get(n) || {})[pk + '_swing'] === null ? 'var(--color-fg-muted)' : 'none'))
@@ -713,6 +737,7 @@ EV.drawTiles = (el, by, W, fill, isChg, pk, mode) => {
     if (!isChg) return EV.short(mode === 'win22' ? r.winner_party_2022 : r.winner_party);
     return r[pk + '_vote_change'] === null ? '—' : EV.wan(r[pk + '_vote_change']);
   });
+  EV.selBar(el);
 };
 dash.draw('pick', (sel) => {
   const d = dash.data('county');
@@ -720,7 +745,7 @@ dash.draw('pick', (sel) => {
   if (!EV.sel) EV.sel = EV.defaultSel(d.data);
   sel.replaceChildren(...d.data.map(r => new Option(r.county, r.county)));
   sel.value = EV.sel;
-  sel.onchange = () => EV.pick(sel.value, true);
+  sel.onchange = () => EV.zoom ? EV.enter(sel.value) : EV.pick(sel.value);
 });
 </script>
 
