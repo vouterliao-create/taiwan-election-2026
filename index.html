@@ -73,7 +73,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-crow .bar{height:12px;border-radius:0 4px 4px 0;min-width:2px}
 .ev-crow .track{background:var(--cds-chart-grid);border-radius:0 4px 4px 0;height:12px;position:relative;overflow:hidden}
 .ev-crow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev-crow .v{text-align:right;white-space:nowrap}
+.ev-crow .v{text-align:right;white-space:nowrap;line-height:1.35}
+.ev-crow .v b{display:block;font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.ev-crow .v .p{display:block;color:var(--color-fg-muted)}
 .ev-chart{position:relative;min-height:300px}
 .ev-chart svg{display:block;width:100%}
 .ev-chart text{font-size:11px;fill:var(--cds-text-secondary)}
@@ -507,8 +509,8 @@ dash.draw('detail', (el) => {
   h.append('span').attr('class', 'ev-sub').text(r.kind + '．投票率 ' + EV.fmt(r.turnout_pct, 'pct') + '%');
   if (r.status) h.append('span').attr('class', 'ev-badge').text(r.status);
   const list = (title, cands) => {
-    root.append('div').attr('class', 'ev-lab').style('margin-top', '6px').text(title);
     const tot = d3.sum(cands, c => +c.votes);
+    root.append('div').attr('class', 'ev-lab').style('margin-top', '6px').text(title + '　有效票 ' + d3.format(',')(tot) + ' 票');
     const sorted = cands.slice().sort((a, b) => b.votes - a.votes);
     const max = +sorted[0].votes / tot;
     const grid = root.append('div').attr('class', 'ev-crow');
@@ -517,7 +519,9 @@ dash.draw('detail', (el) => {
       grid.append('span').attr('class', 'nm').text(c.candidate);
       const tr = grid.append('span').attr('class', 'track');
       tr.append('div').attr('class', 'bar').style('width', (s / max * 100) + '%').style('background', EV.color(c.party));
-      grid.append('span').attr('class', 'v').text((s * 100).toFixed(2) + '%．' + EV.short(c.party) + (c.note ? '（' + c.note + '）' : ''));
+      const v = grid.append('span').attr('class', 'v');
+      v.append('b').text(d3.format(',')(+c.votes) + ' 票');
+      v.append('span').attr('class', 'p').text((s * 100).toFixed(2) + '%．' + EV.short(c.party) + (c.note ? '（' + c.note + '）' : ''));
     });
   };
   list('2026（初步開票）', dash.data('cand26').data.filter(c => c.county === r.county));
