@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070a">
 <title>2026 九合一縣市長選舉結果儀表板</title>
 <meta name="description" content="2026 台灣九合一選舉 22 縣市長開票結果：縣市地圖、勝負差距、兩黨得票數增減、投票率、議員席次與公投（初步開票數）。">
 <meta property="og:title" content="2026 九合一縣市長選舉結果儀表板">
@@ -11,20 +12,15 @@
 :root{
  --font-anthropic-sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
  --font-anthropic-serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
- --color-fg:#1f1f1e;--color-fg-muted:#62615c;--color-bg:#ffffff;--color-panel:#f7f6f3;--color-border-line:#e4e2dc;
- --color-ok:#2a7d4f;--color-warn:#c27c0e;--color-bad:#c0392b;
+ --color-fg:#e6edf3;--color-fg-muted:#8b96a5;--color-bg:#05070a;--color-panel:#0d1117;--color-border-line:#1e2733;
+ --color-ok:#3fb950;--color-warn:#f5a524;--color-bad:#f85149;
  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;
  --cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-pad-xl:28px;--cds-radius:10px;
- --cds-chart-grid:#ebe9e4;--cds-chart-axis:#d6d3cc;--cds-chart-reference:#9a978f;--cds-chart-muted:#c9c6bf;
- --cds-text-secondary:#6b6a65;--cds-surface-popover:#ffffff;--cds-border:#dcd9d2;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12);
+ --cds-chart-grid:#18202b;--cds-chart-axis:#2a3442;--cds-chart-reference:#4b5563;--cds-chart-muted:#2a3442;
+ --cds-text-secondary:#8b96a5;--cds-surface-popover:#0f1620;--cds-border:#263142;--cds-shadow-popover:0 10px 30px rgba(0,0,0,.7);
 }
-@media (prefers-color-scheme: dark){:root{
- --color-fg:#ecebe7;--color-fg-muted:#a8a69f;--color-bg:#191918;--color-panel:#232321;--color-border-line:#34332f;
- --cds-chart-grid:#2f2e2b;--cds-chart-axis:#45433f;--cds-chart-reference:#7c7a73;--cds-chart-muted:#4a4844;
- --cds-text-secondary:#a5a39c;--cds-surface-popover:#2a2927;--cds-border:#3d3c38;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.5);
-}}
-html{background:var(--color-bg);color-scheme:light dark}
+html{background:#05070a;color-scheme:dark}
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-text-size-adjust:100%}
 .site{max-width:1120px;margin:0 auto;padding:32px 20px 48px}
 .site-foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--color-border-line);font-size:13px;color:var(--color-fg-muted);line-height:1.7}
@@ -60,8 +56,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-legend span{display:inline-flex;align-items:center;gap:6px}
 .ev-legend[hidden]{display:none}
 .ev-hatch{background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px);border:1.5px solid var(--color-fg)}
-.ev-grad{display:inline-block;width:120px;height:10px;border-radius:2px;background:linear-gradient(90deg,#b5673a,#dcdcdc,#2a9a5c)}
-.ev-grad.k{background:linear-gradient(90deg,#b5673a,#dcdcdc,#2f5bc6)}
+.ev-grad{display:inline-block;width:120px;height:10px;border-radius:2px;background:linear-gradient(90deg,#d9824a,#3a3f47,#22b46a)}
+.ev-grad.k{background:linear-gradient(90deg,#d9824a,#3a3f47,#4a7dff)}
 .ev-na{background:var(--color-panel);border:1px dashed var(--color-fg-muted)}
 .ev-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.5;max-width:240px;z-index:5;font-variant-numeric:tabular-nums}
 .ev-tip b{display:block;font-weight:var(--cds-font-weight-medium)}
@@ -89,6 +85,17 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-table td.r,.ev-table th.r{text-align:right}
 .ev-details summary{cursor:pointer;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
 .ev-details ul{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.7;padding-left:1.2em}
+.ev{--color-fg:#e6edf3;--color-fg-muted:#8b96a5;--color-bg:#05070a;--color-panel:rgba(13,17,23,.92);--color-border-line:#1e2733;--color-warn:#f5a524;--cds-chart-grid:#18202b;--cds-chart-axis:#2a3442;--cds-chart-reference:#4b5563;--cds-text-secondary:#8b96a5;--cds-surface-popover:#0f1620;--cds-border:#263142;--cds-shadow-popover:0 0 0 1px rgba(56,189,248,.18),0 10px 30px rgba(0,0,0,.7);--ev-accent:#38bdf8;background-color:#05070a;background-image:linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px);background-size:28px 28px;padding:clamp(16px,3vw,32px);border-radius:14px;color-scheme:dark}
+.ev-title{font-family:var(--font-anthropic-sans);font-weight:700;letter-spacing:.02em}
+.ev-title::before{content:"TAIWAN LOCAL ELECTIONS 2026";display:block;font-size:11px;letter-spacing:.24em;color:var(--ev-accent);font-weight:600;margin-bottom:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ev-big,.ev-dh .n{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;font-weight:500;letter-spacing:-.01em}
+.ev-card{box-shadow:inset 0 1px 0 rgba(56,189,248,.14)}
+.ev-sec>h2{letter-spacing:.04em}
+.ev-sec>h2::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 3px 0;background:var(--ev-accent);box-shadow:0 0 8px var(--ev-accent);border-radius:1px}
+.ev-mode[aria-pressed="true"],.ev-vbtn[aria-pressed="true"]{background:rgba(56,189,248,.12);color:var(--ev-accent);border-color:var(--ev-accent);box-shadow:0 0 12px rgba(56,189,248,.25)}
+.ev-banner{background:rgba(245,165,36,.06)}
+.ev-table tbody tr:hover{background:rgba(56,189,248,.06)}
+.ev select{color-scheme:dark}
 @media print{.ev-modes{display:none}}
 </style>
 <script>// https://d3js.org v7.9.2 Copyright 2010-2026 Mike Bostock
@@ -115,7 +122,7 @@ window.dash = (function(){
   let lastW = 0, t = null;
   window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; clearTimeout(t); t = setTimeout(() => { lastW = window.innerWidth; runAll(); }, 150); });
   return {
-    data, colors: ['#5f7a99'],
+    data, colors: ['#38bdf8'],
     calc(id, o){ calcs[id] = o; },
     onData(fn){ onDatas.push(fn); },
     draw(name, fn){ if (fn) { draws[name] = fn; return; } run(name); },
@@ -140,26 +147,26 @@ window.dash = (function(){
   <div class="ev-card" id="kpi-seats" data-source="seats">
     <h3>縣市長席次（22 席）</h3>
     <div class="ev-trio">
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=中國國民黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=中國國民黨">—</span></span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=民主進步黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=民主進步黨">—</span></span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#c46a9e"></i>無黨籍</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=無黨籍">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=無黨籍">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=中國國民黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=中國國民黨">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#22b46a"></i>民進黨</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=民主進步黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=民主進步黨">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#c46fae"></i>無黨籍</span><span class="ev-big" data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=無黨籍">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="seats" data-field="change" data-where="party=無黨籍">—</span></span></div>
     </div>
     <span class="ev-sub">民眾黨 2022 年 1 席（新竹市），2026 年 <span data-draw="num" data-source="seats" data-field="seats_2026" data-where="party=台灣民眾黨">—</span> 席；高虹安改以無黨籍參選連任。</span>
   </div>
   <div class="ev-card" id="kpi-vote" data-source="summary">
     <h3>22 縣市長合計得票率</h3>
     <div class="ev-trio">
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="dpp_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="dpp_vote_change" data-row="0">—</span>）</span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="kmt_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="kmt_vote_change" data-row="0">—</span>）</span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#22b46a"></i>民進黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="dpp_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="dpp_vote_change" data-row="0">—</span>）</span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="kmt_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="kmt_vote_change" data-row="0">—</span>）</span></div>
     </div>
     <span class="ev-sub">以各黨推薦候選人得票除以 22 縣市長有效票總和；藍白合、禮讓之無黨籍或民眾黨候選人不計入國民黨。</span>
   </div>
   <div class="ev-card" id="kpi-council" data-source="national">
     <h3>縣市議員席次（919 席）</h3>
     <div class="ev-trio">
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=中國國民黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=中國國民黨">—</span></span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=民主進步黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=民主進步黨">—</span></span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#d4972f"></i>民眾黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=台灣民眾黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=台灣民眾黨">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=中國國民黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=中國國民黨">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#22b46a"></i>民進黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=民主進步黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=民主進步黨">—</span></span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#c98a26"></i>民眾黨</span><span class="ev-big" data-draw="num" data-source="national" data-field="value" data-where="item=縣市議員席次&amp;group=台灣民眾黨">—</span><span class="ev-sub">較 2022 <span data-draw="num" data-fmt="signed" data-source="national" data-field="change_vs_2022" data-where="item=縣市議員席次&amp;group=台灣民眾黨">—</span></span></div>
     </div>
   </div>
   <div class="ev-card" id="kpi-ref" data-source="national summary">
@@ -182,9 +189,9 @@ window.dash = (function(){
     <button type="button" class="ev-vbtn" data-view="tile" aria-pressed="false">方塊圖（每縣市同大小，手機好點選）</button>
   </div>
   <div class="ev-legend" data-legend="win26">
-    <span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span>
-    <span><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span>
-    <span><i class="ev-sw" style="background:#c46a9e"></i>無黨籍</span>
+    <span><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span>
+    <span><i class="ev-sw" style="background:#22b46a"></i>民進黨</span>
+    <span><i class="ev-sw" style="background:#c46fae"></i>無黨籍</span>
     <span><i class="ev-sw ev-hatch"></i>2026 換人換黨執政</span>
   </div>
   <div class="ev-legend" data-legend="dpp" hidden>
@@ -196,10 +203,10 @@ window.dash = (function(){
     <span><i class="ev-sw ev-na"></i>無法比較（任一年未推薦候選人）</span>
   </div>
   <div class="ev-legend" data-legend="win22" hidden>
-    <span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span>
-    <span><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span>
-    <span><i class="ev-sw" style="background:#d4972f"></i>民眾黨</span>
-    <span><i class="ev-sw" style="background:#c46a9e"></i>無黨籍</span>
+    <span><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span>
+    <span><i class="ev-sw" style="background:#22b46a"></i>民進黨</span>
+    <span><i class="ev-sw" style="background:#c98a26"></i>民眾黨</span>
+    <span><i class="ev-sw" style="background:#c46fae"></i>無黨籍</span>
   </div>
   <div class="ev-mapgrid">
     <div class="ev-map" id="ev-map" data-draw="map" data-source="county geo"></div>
@@ -220,7 +227,7 @@ window.dash = (function(){
   <div class="ev-sec" id="ev-swing-sec">
     <h2>兩黨得票數增減：2022 → 2026</h2>
     <p class="ev-note">民進黨、國民黨推薦之縣市長候選人，2026 年得票減 2022 年得票（票）；依民進黨增減排序。任一年未推薦候選人者標示「無法比較」。</p>
-    <div class="ev-legend"><span><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span></div>
+    <div class="ev-legend"><span><i class="ev-sw" style="background:#22b46a"></i>民進黨</span><span><i class="ev-sw" style="background:#4a7dff"></i>國民黨</span></div>
     <div class="ev-chart" id="ev-swing" data-draw="swing" data-source="county"></div>
   </div>
 </section>
@@ -271,8 +278,8 @@ window.dash = (function(){
 <script>
 window.EV = (function(){
   const P = {
-    '中國國民黨':{s:'國民黨',c:'#2f5bc6'}, '民主進步黨':{s:'民進黨',c:'#2a9a5c'},
-    '台灣民眾黨':{s:'民眾黨',c:'#d4972f'}, '無黨籍':{s:'無黨籍',c:'#c46a9e'}
+    '中國國民黨':{s:'國民黨',c:'#4a7dff'}, '民主進步黨':{s:'民進黨',c:'#22b46a'},
+    '台灣民眾黨':{s:'民眾黨',c:'#c98a26'}, '無黨籍':{s:'無黨籍',c:'#c46fae'}
   };
   const OTHER = '#9a9a9a';
   function short(p){ return (P[p]||{}).s || '其他'; }
@@ -455,7 +462,7 @@ dash.draw('map', (el) => {
   }
   const mode = EV.mode;
   const pk = mode === 'kmt' ? 'kmt' : 'dpp', isChg = mode === 'dpp' || mode === 'kmt';
-  const swingC = d3.scaleDiverging([-25, 0, 25], t => d3.interpolateRgbBasis(['#b5673a', '#dcdcdc', pk === 'kmt' ? '#2f5bc6' : '#2a9a5c'])(t)).clamp(true);
+  const swingC = d3.scaleDiverging([-25, 0, 25], t => d3.interpolateRgbBasis(['#d9824a', '#3a3f47', pk === 'kmt' ? '#4a7dff' : '#22b46a'])(t)).clamp(true);
   function fill(r){
     if (!r) return EV.OTHER;
     if (mode === 'win26') return EV.color(r.winner_party);
@@ -562,7 +569,7 @@ dash.draw('detail', (el) => {
   root.append('div').attr('class', 'ev-sub').text('勝負差距 ' + EV.fmt(r.margin_votes, 'int') + ' 票（' + EV.fmt(r.margin_pp, 'pct') + ' 個百分點）' + (r.flip_label ? '．' + r.flip_label : ''));
   list('2022', dash.data('cand22').data.filter(c => c.county === r.county));
   root.append('div').attr('class', 'ev-lab').style('margin-top', '6px').text('兩屆得票增減（2026 減 2022）');
-  [['dpp', '民進黨', '#2a9a5c'], ['kmt', '國民黨', '#2f5bc6']].forEach(([k, nm, c]) => {
+  [['dpp', '民進黨', '#22b46a'], ['kmt', '國民黨', '#4a7dff']].forEach(([k, nm, c]) => {
     const line = root.append('div').attr('class', 'ev-sub').style('display', 'flex').style('align-items', 'center').style('gap', '6px').style('color', 'var(--color-fg)');
     line.append('i').attr('class', 'ev-sw').style('background', c);
     line.append('span').text(r[k + '_vote_change'] === null ? nm + '：無法比較（任一年未推薦候選人）' : nm + '：' + EV.fmt(r[k + '_votes_2022'], 'int') + ' → ' + EV.fmt(r[k + '_votes_2026'], 'int') + ' 票，' + EV.fmt(r[k + '_vote_change'], 'signed') + ' 票（' + EV.fmt(r[k + '_swing'], 'pp') + ' 個百分點）');
@@ -686,7 +693,7 @@ dash.draw('swing', (el) => {
   const tip = d3.select(el).append('div').attr('class', 'ev-tip').style('display', 'none');
   const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * rowH})`);
   g.append('text').attr('x', Math.ceil(lw) + 4).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'lbl').text(d => d.county);
-  [['dpp', '#2a9a5c', 4], ['kmt', '#2f5bc6', 17]].forEach(([k, c, yy]) => {
+  [['dpp', '#22b46a', 4], ['kmt', '#4a7dff', 17]].forEach(([k, c, yy]) => {
     const bh = 11;
     g.each(function(d){
       const v = d[k + '_vote_change'], gg = d3.select(this);
