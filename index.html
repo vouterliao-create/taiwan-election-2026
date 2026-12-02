@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026 九合一縣市長選舉結果儀表板</title>
-<meta name="description" content="2026 台灣九合一選舉 22 縣市長開票結果：縣市地圖、勝負差距、民進黨得票率增減、投票率、議員席次與公投（初步開票數）。">
+<meta name="description" content="2026 台灣九合一選舉 22 縣市長開票結果：縣市地圖、勝負差距、兩黨得票數增減、投票率、議員席次與公投（初步開票數）。">
 <meta property="og:title" content="2026 九合一縣市長選舉結果儀表板">
 <meta property="og:description" content="22 縣市長開票結果地圖與分析（中選會 12/4 公告前之初步數字）">
 <style>
@@ -60,7 +60,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-legend span{display:inline-flex;align-items:center;gap:6px}
 .ev-legend[hidden]{display:none}
 .ev-hatch{background:repeating-linear-gradient(45deg,#888 0 2px,transparent 2px 5px);border:1.5px solid var(--color-fg)}
-.ev-grad{display:inline-block;width:160px;height:10px;border-radius:2px;background:linear-gradient(90deg,#2f5bc6,#dcdcdc,#2a9a5c)}
+.ev-grad{display:inline-block;width:120px;height:10px;border-radius:2px;background:linear-gradient(90deg,#b5673a,#dcdcdc,#2a9a5c)}
+.ev-grad.k{background:linear-gradient(90deg,#b5673a,#dcdcdc,#2f5bc6)}
 .ev-na{background:var(--color-panel);border:1px dashed var(--color-fg-muted)}
 .ev-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.5;max-width:240px;z-index:5;font-variant-numeric:tabular-nums}
 .ev-tip b{display:block;font-weight:var(--cds-font-weight-medium)}
@@ -148,8 +149,8 @@ window.dash = (function(){
   <div class="ev-card" id="kpi-vote" data-source="summary">
     <h3>22 縣市長合計得票率</h3>
     <div class="ev-trio">
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct_2022" data-row="0">—</span>%</span></div>
-      <div><span class="ev-lab"><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct_2022" data-row="0">—</span>%</span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="dpp_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="dpp_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="dpp_vote_change" data-row="0">—</span>）</span></div>
+      <div><span class="ev-lab"><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span><span class="ev-big"><span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct" data-row="0">—</span>%</span><span class="ev-sub">2022：<span data-draw="num" data-fmt="pct" data-source="summary" data-field="kmt_pct_2022" data-row="0">—</span>%</span><span class="ev-sub"><span data-draw="num" data-fmt="int" data-source="summary" data-field="kmt_votes" data-row="0">—</span> 票（<span data-draw="num" data-fmt="signed" data-source="summary" data-field="kmt_vote_change" data-row="0">—</span>）</span></div>
     </div>
     <span class="ev-sub">以各黨推薦候選人得票除以 22 縣市長有效票總和；藍白合、禮讓之無黨籍或民眾黨候選人不計入國民黨。</span>
   </div>
@@ -172,7 +173,8 @@ window.dash = (function(){
   <h2>縣市地圖</h2>
   <div class="ev-modes" role="group" aria-label="地圖顯示">
     <button type="button" class="ev-mode" data-mode="win26" aria-pressed="true">2026 勝選政黨</button>
-    <button type="button" class="ev-mode" data-mode="swing" aria-pressed="false">民進黨得票率增減</button>
+    <button type="button" class="ev-mode" data-mode="dpp" aria-pressed="false">民進黨得票增減</button>
+    <button type="button" class="ev-mode" data-mode="kmt" aria-pressed="false">國民黨得票增減</button>
     <button type="button" class="ev-mode" data-mode="win22" aria-pressed="false">2022 勝選政黨</button>
   </div>
   <div class="ev-legend" data-legend="win26">
@@ -181,9 +183,13 @@ window.dash = (function(){
     <span><i class="ev-sw" style="background:#c46a9e"></i>無黨籍</span>
     <span><i class="ev-sw ev-hatch"></i>2026 換人換黨執政</span>
   </div>
-  <div class="ev-legend" data-legend="swing" hidden>
-    <span>−25</span><i class="ev-grad"></i><span>+25 個百分點（民進黨候選人得票率 2026 減 2022）</span>
-    <span><i class="ev-sw ev-na"></i>無法比較（任一年無民進黨候選人）</span>
+  <div class="ev-legend" data-legend="dpp" hidden>
+    <span>顏色＝得票率增減 −25</span><i class="ev-grad"></i><span>+25 個百分點；數字＝得票數增減（2026 減 2022）</span>
+    <span><i class="ev-sw ev-na"></i>無法比較（任一年未推薦候選人）</span>
+  </div>
+  <div class="ev-legend" data-legend="kmt" hidden>
+    <span>顏色＝得票率增減 −25</span><i class="ev-grad k"></i><span>+25 個百分點；數字＝得票數增減（2026 減 2022）</span>
+    <span><i class="ev-sw ev-na"></i>無法比較（任一年未推薦候選人）</span>
   </div>
   <div class="ev-legend" data-legend="win22" hidden>
     <span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span>
@@ -208,8 +214,9 @@ window.dash = (function(){
     <div class="ev-chart" id="ev-margin" data-draw="margin" data-source="county"></div>
   </div>
   <div class="ev-sec" id="ev-swing-sec">
-    <h2>民進黨候選人得票率：2022 → 2026</h2>
-    <p class="ev-note">空心點為 2022、實心點為 2026；依增減排序。花蓮、金門、連江任一年無民進黨候選人，未列入。</p>
+    <h2>兩黨得票數增減：2022 → 2026</h2>
+    <p class="ev-note">民進黨、國民黨推薦之縣市長候選人，2026 年得票減 2022 年得票（票）；依民進黨增減排序。任一年未推薦候選人者標示「無法比較」。</p>
+    <div class="ev-legend"><span><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span><span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span></div>
     <div class="ev-chart" id="ev-swing" data-draw="swing" data-source="county"></div>
   </div>
 </section>
@@ -232,7 +239,10 @@ window.dash = (function(){
         <th class="r" data-field="margin_pp">差距(百分點)</th>
         <th data-field="winner_short_2022">2022 執政</th>
         <th data-field="flip_label">變動</th>
-        <th class="r" data-field="dpp_swing">民進黨增減</th>
+        <th class="r" data-field="dpp_vote_change">民進黨增減(票)</th>
+        <th class="r" data-field="dpp_swing">民進黨增減(百分點)</th>
+        <th class="r" data-field="kmt_vote_change">國民黨增減(票)</th>
+        <th class="r" data-field="kmt_swing">國民黨增減(百分點)</th>
         <th class="r" data-field="turnout_pct">投票率%</th>
       </tr></thead>
       <tbody data-draw="table"></tbody>
@@ -246,7 +256,7 @@ window.dash = (function(){
     <li>2026 年各候選人得票與投票率：11/28 開票結果（商業周刊整理之中選會開票數），中選會 12/4 正式公告前仍屬初步數字。部分小黨或無黨籍候選人僅取得票數、未逐一查證黨籍，合併標示為「其他／無黨籍」。</li>
     <li>2022 年基準：中選會選舉資料庫（GitHub kiang/db.cec.gov.tw 鏡像）。嘉義市長因候選人過世延至 2022/12/18 重行選舉，採中選會公告票數。</li>
     <li>縣市議員席次為中央社、自由時報 11/29 開票統計；公投第 22 案為中選會開票數。</li>
-    <li>「民進黨增減」為民進黨推薦候選人得票率之差，不等於藍綠消長：2022 年台北市有黃珊珊三腳督、2026 年新竹市高虹安為藍白共推、嘉義市張啓楷為藍白合、嘉義縣吳品叡獲國民黨禮讓，對手陣營組成不同。</li>
+    <li>「得票增減」為同一政黨推薦之縣市長候選人兩屆得票數（票）與得票率（百分點）之差，不等於藍綠消長：2022 年台北市有黃珊珊三腳督；2026 年新竹市高虹安為藍白共推、嘉義市張啓楷為藍白合、嘉義縣吳品叡獲國民黨禮讓，國民黨在這三地未推薦候選人；苗栗縣鍾東錦 2022 年以無黨籍當選、2026 年代表國民黨；連江縣 2022 年國民黨有兩人參選。兩屆投票率不同也會影響票數。</li>
     <li>「換人換黨執政」指當選人與 2022 年不同人且政黨不同：國民黨→民進黨（台中、新竹縣、彰化、宜蘭、雲林、嘉義市）、民進黨→國民黨（澎湖）、無黨籍→國民黨（金門）。</li>
     <li>雲林縣差距約 173 票、花蓮縣約 357 票，均已聲請重新計票，結果可能變動。</li>
     <li>地圖底圖：taiwan-atlas（內政部國土測繪中心縣市界，TopoJSON）。</li>
@@ -304,7 +314,8 @@ window.EV = (function(){
     }
     return topo.objects[name].geometries.map(g => ({type:'Feature', properties:g.properties, geometry:geom(g)}));
   }
-  return {P, short, color, OTHER, gate, fmt, topoFeatures, mode:'win26', sel:null};
+  function wan(v){ const n = +v, a = Math.abs(n), s = n > 0 ? '+' : n < 0 ? '−' : '±'; return a >= 10000 ? s + (a / 10000).toFixed(1) + '萬' : s + d3.format(',')(a); }
+  return {P, short, color, OTHER, gate, fmt, wan, topoFeatures, mode:'win26', sel:null};
 })();
 </script>
 
@@ -325,6 +336,9 @@ dash.calc('county', {
       const dppA = a.filter(d => d.party === '民主進步黨'), dppB = b.filter(d => d.party === '民主進步黨');
       const dpp26 = dppA.length ? r2(d3.sum(dppA, d => d.votes) / t26 * 100) : null;
       const dpp22 = dppB.length ? r2(d3.sum(dppB, d => d.votes) / t22 * 100) : null;
+      const kmtA = a.filter(d => d.party === '中國國民黨'), kmtB = b.filter(d => d.party === '中國國民黨');
+      const v = (rows) => rows.length ? d3.sum(rows, d => d.votes) : null;
+      const kmt26 = kmtA.length ? r2(v(kmtA) / t26 * 100) : null, kmt22 = kmtB.length ? r2(v(kmtB) / t22 * 100) : null;
       const w = a[0], ru = a[1], w22 = b.find(d => d.elected === 'Y') || b[0];
       const changedParty = w.party !== w22.party, samePerson = w.candidate === w22.candidate;
       const flipped = changedParty && !samePerson;
@@ -337,6 +351,12 @@ dash.calc('county', {
         margin_votes: ru ? w.votes - ru.votes : null,
         dpp_pct_2026: dpp26, dpp_pct_2022: dpp22,
         dpp_swing: (dpp26 !== null && dpp22 !== null) ? r2(dpp26 - dpp22) : null,
+        dpp_votes_2026: v(dppA), dpp_votes_2022: v(dppB),
+        dpp_vote_change: (dppA.length && dppB.length) ? v(dppA) - v(dppB) : null,
+        kmt_pct_2026: kmt26, kmt_pct_2022: kmt22,
+        kmt_swing: (kmt26 !== null && kmt22 !== null) ? r2(kmt26 - kmt22) : null,
+        kmt_votes_2026: v(kmtA), kmt_votes_2022: v(kmtB),
+        kmt_vote_change: (kmtA.length && kmtB.length) ? v(kmtA) - v(kmtB) : null,
         winner_2022: w22.candidate, winner_party_2022: w22.party, winner_short_2022: shortOf(w22.party),
         flipped: flipped ? 'Y' : 'N',
         flip_label: flipped ? shortOf(w22.party) + '→' + shortOf(w.party) : (changedParty ? '同人改黨籍' : '')
@@ -362,12 +382,16 @@ dash.calc('summary', {
   inputs: ['cand26', 'cand22', 'national', 'county'],
   fn: (cand26, cand22, national, county) => {
     const r2 = x => Math.round(x * 100) / 100;
+    const votes = (rows, p) => d3.sum(rows.filter(r => r.party === p), r => +r.votes);
     const share = (rows, p) => d3.sum(rows.filter(r => r.party === p), r => +r.votes) / d3.sum(rows, r => +r.votes) * 100;
     const g = k => +((national.find(n => n.item === '第22案公投' && n.group === k) || {}).value);
     const closest = county.filter(c => c.margin_pp !== null).sort((a, b) => a.margin_pp - b.margin_pp)[0];
     return [{
       dpp_pct: r2(share(cand26, '民主進步黨')), kmt_pct: r2(share(cand26, '中國國民黨')),
       dpp_pct_2022: r2(share(cand22, '民主進步黨')), kmt_pct_2022: r2(share(cand22, '中國國民黨')),
+      dpp_votes: votes(cand26, '民主進步黨'), kmt_votes: votes(cand26, '中國國民黨'),
+      dpp_vote_change: votes(cand26, '民主進步黨') - votes(cand22, '民主進步黨'),
+      kmt_vote_change: votes(cand26, '中國國民黨') - votes(cand22, '中國國民黨'),
       flips: county.filter(c => c.flipped === 'Y').length,
       closest_county: closest ? closest.county : null, closest_margin: closest ? closest.margin_pp : null,
       ref_yes_pct: r2(g('同意票') / (g('同意票') + g('不同意票')) * 100)
@@ -421,17 +445,18 @@ dash.draw('map', (el) => {
     const target = n === '金門縣' ? {type:'MultiPoint', coordinates:[[118.12, 24.37], [118.50, 24.54]]} : f;
     insetPath[n] = d3.geoPath(d3.geoMercator().fitExtent([[x + 6, y + 18], [x + bw - 6, y + bh - 6]], target));
   }
-  const swingC = d3.scaleDiverging([-25, 0, 25], t => d3.interpolateRgbBasis(['#2f5bc6', '#dcdcdc', '#2a9a5c'])(t)).clamp(true);
   const mode = EV.mode;
+  const pk = mode === 'kmt' ? 'kmt' : 'dpp', isChg = mode === 'dpp' || mode === 'kmt';
+  const swingC = d3.scaleDiverging([-25, 0, 25], t => d3.interpolateRgbBasis(['#b5673a', '#dcdcdc', pk === 'kmt' ? '#2f5bc6' : '#2a9a5c'])(t)).clamp(true);
   function fill(r){
     if (!r) return EV.OTHER;
     if (mode === 'win26') return EV.color(r.winner_party);
     if (mode === 'win22') return EV.color(r.winner_party_2022);
-    return r.dpp_swing === null ? 'var(--color-panel)' : swingC(r.dpp_swing);
+    return r[pk + '_swing'] === null ? 'var(--color-panel)' : swingC(r[pk + '_swing']);
   }
   el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', '台灣 22 縣市地圖：' + (mode === 'win26' ? '2026 縣市長勝選政黨' : mode === 'win22' ? '2022 縣市長勝選政黨' : '民進黨候選人得票率 2022 至 2026 增減'));
+    .attr('aria-label', '台灣 22 縣市地圖：' + (mode === 'win26' ? '2026 縣市長勝選政黨' : mode === 'win22' ? '2022 縣市長勝選政黨' : (pk === 'kmt' ? '國民黨' : '民進黨') + '得票 2022 至 2026 增減'));
   const defs = svg.append('defs');
   const pat = defs.append('pattern').attr('id', 'ev-hatch').attr('patternUnits', 'userSpaceOnUse').attr('width', 6).attr('height', 6).attr('patternTransform', 'rotate(45)');
   pat.append('rect').attr('width', 2.2).attr('height', 6).style('fill', 'rgba(255,255,255,0.6)');
@@ -454,7 +479,7 @@ dash.draw('map', (el) => {
     tip.append('div').text('2026：' + r.winner + '（' + EV.short(r.winner_party) + '）' + EV.fmt(r.winner_pct, 'pct') + '%');
     tip.append('div').attr('class', 'm').text('差距 ' + EV.fmt(r.margin_pp, 'pct') + ' 個百分點（' + EV.fmt(r.margin_votes, 'int') + ' 票）');
     tip.append('div').attr('class', 'm').text('2022：' + r.winner_2022 + '（' + EV.short(r.winner_party_2022) + '）');
-    tip.append('div').attr('class', 'm').text('民進黨得票率增減：' + (r.dpp_swing === null ? '無法比較' : EV.fmt(r.dpp_swing, 'pp') + ' 個百分點'));
+    [['dpp', '民進黨'], ['kmt', '國民黨']].forEach(([k, nm]) => tip.append('div').attr('class', 'm').text(nm + '得票增減：' + (r[k + '_vote_change'] === null ? '無法比較' : EV.fmt(r[k + '_vote_change'], 'signed') + ' 票（' + EV.fmt(r[k + '_swing'], 'pp') + ' 個百分點）')));
     const tw = 230, left = Math.min(Math.max(mx + 12, 0), W - tw), top = Math.max(my - 10, 0);
     tip.style('left', left + 'px').style('top', top + 'px');
   };
@@ -467,8 +492,8 @@ dash.draw('map', (el) => {
     .on('mousemove', (ev, f) => showTip(ev, by.get(f.properties.COUNTYNAME)))
     .on('mouseleave', () => tip.style('display', 'none'))
     .on('click', (ev, f) => { EV.sel = f.properties.COUNTYNAME; dash.draw('map'); dash.draw('detail'); });
-  if (mode === 'swing'){
-    sel.filter(f => { const r = by.get(f.properties.COUNTYNAME); return r && r.dpp_swing === null; })
+  if (isChg){
+    sel.filter(f => { const r = by.get(f.properties.COUNTYNAME); return r && r[pk + '_swing'] === null; })
       .style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '2 2');
   }
   if (mode === 'win26'){
@@ -486,13 +511,13 @@ dash.draw('map', (el) => {
     if (n === '高雄市'){ cx += W * 0.02; cy -= H * 0.02; }
     if (n === '澎湖縣'){ cx -= W * 0.02; cy += H * 0.05; }
     const r = by.get(n);
-    const dark = n === '澎湖縣' || mode === 'swing';
+    const dark = n === '澎湖縣' || isChg;
     const t = lab.append('text').attr('x', cx).attr('y', cy).attr('text-anchor', 'middle')
       .style('font-size', W < 420 ? '10px' : '11px').style('fill', dark ? 'var(--color-fg)' : '#fff')
       .style('paint-order', 'stroke').style('stroke', dark ? 'var(--color-bg)' : 'rgba(0,0,0,0.35)').style('stroke-width', '2px');
     t.append('tspan').attr('x', cx).text(n.replace(/[縣市]$/, ''));
-    if (r && mode !== 'swing') t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(r ? EV.short(mode === 'win22' ? r.winner_party_2022 : r.winner_party) : '');
-    if (r && mode === 'swing' && r.dpp_swing !== null) t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(EV.fmt(r.dpp_swing, 'pp'));
+    if (r && !isChg) t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(r ? EV.short(mode === 'win22' ? r.winner_party_2022 : r.winner_party) : '');
+    if (r && isChg && r[pk + '_vote_change'] !== null) t.append('tspan').attr('x', cx).attr('dy', '1.15em').text(EV.wan(r[pk + '_vote_change']));
   });
 });
 
@@ -527,6 +552,12 @@ dash.draw('detail', (el) => {
   list('2026（初步開票）', dash.data('cand26').data.filter(c => c.county === r.county));
   root.append('div').attr('class', 'ev-sub').text('勝負差距 ' + EV.fmt(r.margin_votes, 'int') + ' 票（' + EV.fmt(r.margin_pp, 'pct') + ' 個百分點）' + (r.flip_label ? '．' + r.flip_label : ''));
   list('2022', dash.data('cand22').data.filter(c => c.county === r.county));
+  root.append('div').attr('class', 'ev-lab').style('margin-top', '6px').text('兩屆得票增減（2026 減 2022）');
+  [['dpp', '民進黨', '#2a9a5c'], ['kmt', '國民黨', '#2f5bc6']].forEach(([k, nm, c]) => {
+    const line = root.append('div').attr('class', 'ev-sub').style('display', 'flex').style('align-items', 'center').style('gap', '6px').style('color', 'var(--color-fg)');
+    line.append('i').attr('class', 'ev-sw').style('background', c);
+    line.append('span').text(r[k + '_vote_change'] === null ? nm + '：無法比較（任一年未推薦候選人）' : nm + '：' + EV.fmt(r[k + '_votes_2022'], 'int') + ' → ' + EV.fmt(r[k + '_votes_2026'], 'int') + ' 票，' + EV.fmt(r[k + '_vote_change'], 'signed') + ' 票（' + EV.fmt(r[k + '_swing'], 'pp') + ' 個百分點）');
+  });
 });
 </script>
 
@@ -581,34 +612,47 @@ dash.draw('turnout', (el) => {
 
 dash.draw('swing', (el) => {
   if (!EV.gate(el, ['county'])) return;
-  const data = dash.data('county').data.filter(r => r.dpp_swing !== null).slice().sort((a, b) => b.dpp_swing - a.dpp_swing);
+  const key = d => d.dpp_vote_change === null ? -Infinity : d.dpp_vote_change;
+  const data = dash.data('county').data.slice().sort((a, b) => key(b) - key(a));
   el.replaceChildren();
-  const W = Math.max(260, el.clientWidth || 400), rowH = 22, top = 8, bottom = 24, H = top + bottom + data.length * rowH;
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '民進黨候選人得票率 2022 與 2026 對照，依增減排序');
-  const tmp = svg.append('text').style('font-size', '11px'); let lw = 0; data.forEach(d => { tmp.text(d.county); lw = Math.max(lw, tmp.node().getComputedTextLength()); }); tmp.text('+24.96'); const vw = tmp.node().getComputedTextLength(); tmp.remove();
-  const left = Math.ceil(lw) + 10, right = Math.ceil(vw) + 12;
-  const x = d3.scaleLinear([0, 70], [left, W - right]);
-  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - left - right) / 60))).tickFormat(v => v + '%').tickSizeOuter(0));
+  const W = Math.max(280, el.clientWidth || 400), rowH = 32, top = 6, bottom = 24, H = top + bottom + data.length * rowH;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '各縣市民進黨與國民黨縣市長候選人得票數 2022 至 2026 增減');
+  const tmp = svg.append('text').style('font-size', '11px');
+  let lw = 0; data.forEach(d => { tmp.text(d.county); lw = Math.max(lw, tmp.node().getComputedTextLength()); });
+  tmp.style('font-size', '10px').text('+36.2萬'); const vw = tmp.node().getComputedTextLength() + 8; tmp.remove();
+  const vals = data.flatMap(d => [d.dpp_vote_change, d.kmt_vote_change]).filter(v => v !== null);
+  const x = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [Math.ceil(lw) + 10 + vw, W - vw]).nice();
+  const ax = svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - lw - 2 * vw) / 70))).tickFormat(v => v === 0 ? '0' : (v / 10000) + '萬').tickSizeOuter(0));
   ax.select('.domain').remove(); ax.selectAll('line').style('stroke', 'var(--cds-chart-grid)').attr('y2', -(H - top - bottom));
-  svg.append('line').attr('x1', x(50)).attr('x2', x(50)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-axis)');
   const tip = d3.select(el).append('div').attr('class', 'ev-tip').style('display', 'none');
   const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * rowH})`);
-  const up = '#2a9a5c', down = '#2f5bc6';
-  g.append('text').attr('x', left - 6).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'lbl').text(d => d.county);
-  g.append('line').attr('x1', d => x(d.dpp_pct_2022)).attr('x2', d => x(d.dpp_pct_2026)).attr('y1', rowH / 2).attr('y2', rowH / 2).style('stroke', d => d.dpp_swing >= 0 ? up : down).attr('stroke-width', 2);
-  g.append('circle').attr('cx', d => x(d.dpp_pct_2022)).attr('cy', rowH / 2).attr('r', 4.5).style('fill', 'var(--color-bg)').style('stroke', d => d.dpp_swing >= 0 ? up : down).attr('stroke-width', 2);
-  g.append('circle').attr('cx', d => x(d.dpp_pct_2026)).attr('cy', rowH / 2).attr('r', 5).style('fill', d => d.dpp_swing >= 0 ? up : down).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
-  g.append('text').attr('x', W - 2).attr('text-anchor', 'end').attr('y', rowH / 2).attr('dy', '0.35em').text(d => EV.fmt(d.dpp_swing, 'pp'));
+  g.append('text').attr('x', Math.ceil(lw) + 4).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'lbl').text(d => d.county);
+  [['dpp', '#2a9a5c', 4], ['kmt', '#2f5bc6', 17]].forEach(([k, c, yy]) => {
+    const bh = 11;
+    g.each(function(d){
+      const v = d[k + '_vote_change'], gg = d3.select(this);
+      if (v === null){ gg.append('text').attr('x', x(0) + 4).attr('y', yy + bh / 2).attr('dy', '0.35em').style('font-size', '10px').text('無法比較'); return; }
+      const x0 = x(0), x1 = x(v);
+      gg.append('rect').attr('x', Math.min(x0, x1)).attr('y', yy).attr('width', Math.max(1.5, Math.abs(x1 - x0))).attr('height', bh).attr('rx', 2).style('fill', c);
+      gg.append('text').attr('x', v >= 0 ? x1 + 4 : x1 - 4).attr('text-anchor', v >= 0 ? 'start' : 'end').attr('y', yy + bh / 2).attr('dy', '0.35em').style('font-size', '10px').text(EV.wan(v));
+    });
+  });
   g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent')
-    .on('mousemove', (ev, d) => { const [mx, my] = d3.pointer(ev, el); tip.style('display', 'block').selectAll('*').remove(); tip.append('b').text(d.county); tip.append('div').text('2022：' + d.dpp_pct_2022.toFixed(2) + '% → 2026：' + d.dpp_pct_2026.toFixed(2) + '%'); tip.append('div').attr('class', 'm').text('增減 ' + EV.fmt(d.dpp_swing, 'pp') + ' 個百分點'); tip.style('left', Math.min(mx + 12, W - 230) + 'px').style('top', (my + 10) + 'px'); })
+    .on('mousemove', (ev, d) => {
+      const [mx, my] = d3.pointer(ev, el);
+      tip.style('display', 'block').selectAll('*').remove();
+      tip.append('b').text(d.county);
+      [['dpp', '民進黨'], ['kmt', '國民黨']].forEach(([k, nm]) => tip.append('div').text(d[k + '_vote_change'] === null ? nm + '：無法比較' : nm + '：' + EV.fmt(d[k + '_votes_2022'], 'int') + ' → ' + EV.fmt(d[k + '_votes_2026'], 'int') + '（' + EV.fmt(d[k + '_vote_change'], 'signed') + ' 票，' + EV.fmt(d[k + '_swing'], 'pp') + ' 個百分點）'));
+      tip.style('left', Math.max(0, Math.min(mx + 12, W - 240)) + 'px').style('top', (my + 10) + 'px');
+    })
     .on('mouseleave', () => tip.style('display', 'none'));
-  svg.append('text').attr('x', x(50) + 3).attr('y', top + 8).text('50%').style('font-size', '10px');
 });
 
 dash.draw('table', (tb) => {
   const st = dash.data('county').status;
   tb.replaceChildren();
-  if (st !== 'ok') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.textContent = st === 'error' ? '資料載入失敗。' : '—'; return; }
+  if (st !== 'ok') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 12; td.textContent = st === 'error' ? '資料載入失敗。' : '—'; return; }
   const rows = dash.data('county').data;
   rows.forEach(r => {
     const tr = tb.insertRow();
@@ -622,7 +666,10 @@ dash.draw('table', (tb) => {
     cell(EV.fmt(r.margin_pp, 'pct'), 'r');
     cell(r.winner_short_2022);
     cell(r.flip_label || '—');
+    cell(r.dpp_vote_change === null ? '—' : EV.fmt(r.dpp_vote_change, 'signed'), 'r');
     cell(r.dpp_swing === null ? '—' : EV.fmt(r.dpp_swing, 'pp'), 'r');
+    cell(r.kmt_vote_change === null ? '—' : EV.fmt(r.kmt_vote_change, 'signed'), 'r');
+    cell(r.kmt_swing === null ? '—' : EV.fmt(r.kmt_swing, 'pp'), 'r');
     cell(EV.fmt(r.turnout_pct, 'pct'), 'r');
   });
 });
