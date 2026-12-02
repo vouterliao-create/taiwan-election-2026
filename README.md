@@ -4,6 +4,7 @@
 
 - 縣市地圖（2026 勝選政黨／民進黨得票增減／國民黨得票增減／2022 勝選政黨），點選縣市可看各候選人得票
 - 勝負差距排序、兩黨得票數增減（2022→2026，票數與百分點）、各縣市投票率
+- 點縣市放大顯示該縣市議員選區：各選區當選席次、當選人與政黨（可縮放、拖曳）
 - 縣市議員席次與第 22 案公投結果
 
 單一檔案 `index.html`，不需伺服器或建置步驟，直接以 GitHub Pages 發布即可。
@@ -16,6 +17,8 @@
 | `data/candidates_2022.csv` | 2022 各縣市長候選人得票 | 中選會選舉資料庫（kiang/db.cec.gov.tw 鏡像）；嘉義市為 2022/12/18 重行選舉 |
 | `data/info_2026.csv` | 2026 各縣市投票率、重新計票狀態 | 中選會開票數 |
 | `data/national_2026.csv` | 縣市議員席次、第 22 案公投 | 中央社、自由時報、中選會 |
+| `data/council_2026.csv` | 2026 縣市議員當選人（919 席，選區、政黨） | 中央社〈各縣市議員完整當選名單〉 |
+| `data/council_districts_topo.json` | 2026 議員選區範圍 TopoJSON（簡化） | 中選會選區劃分（kiang/db.cec.gov.tw 鏡像）；竹北市依村里拆分 |
 | `data/taiwan_counties_topo.json` | 縣市界 TopoJSON | [taiwan-atlas](https://github.com/dkaoster/taiwan-atlas) |
 
 **注意：** 2026 數字為中選會 12/4 正式公告前之初步開票數；雲林縣、花蓮縣已聲請重新計票。`index.html` 內嵌同一份資料，更新數字時需同步重新產生。
