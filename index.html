@@ -51,8 +51,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .ev-sec>h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
 .ev-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;line-height:1.6}
 .ev-modes{display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap}
-.ev-mode{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg);cursor:pointer}
-.ev-mode[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.ev-mode,.ev-vbtn{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:transparent;color:var(--color-fg);cursor:pointer}
+.ev-mode[aria-pressed="true"],.ev-vbtn[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
 .ev-mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);align-items:start}
 .ev-map{position:relative;min-height:420px}
 .ev-map svg{display:block;width:100%;height:auto}
@@ -177,6 +177,10 @@ window.dash = (function(){
     <button type="button" class="ev-mode" data-mode="kmt" aria-pressed="false">國民黨得票增減</button>
     <button type="button" class="ev-mode" data-mode="win22" aria-pressed="false">2022 勝選政黨</button>
   </div>
+  <div class="ev-modes" role="group" aria-label="地圖樣式">
+    <button type="button" class="ev-vbtn" data-view="geo" aria-pressed="false">地理地圖</button>
+    <button type="button" class="ev-vbtn" data-view="tile" aria-pressed="false">方塊圖（每縣市同大小，手機好點選）</button>
+  </div>
   <div class="ev-legend" data-legend="win26">
     <span><i class="ev-sw" style="background:#2f5bc6"></i>國民黨</span>
     <span><i class="ev-sw" style="background:#2a9a5c"></i>民進黨</span>
@@ -200,11 +204,11 @@ window.dash = (function(){
   <div class="ev-mapgrid">
     <div class="ev-map" id="ev-map" data-draw="map" data-source="county geo"></div>
     <div class="ev-card ev-detail" id="ev-detail" data-source="county cand26 cand22">
-      <p class="ev-note">點選地圖上的縣市，查看各候選人得票。</p>
+      <label class="ev-note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">點選地圖上的縣市，或直接選擇：<select class="dash-select" data-draw="pick" data-source="county" aria-label="選擇縣市"></select></label>
       <div data-draw="detail"></div>
     </div>
   </div>
-  <p class="ev-note">金門縣、連江縣以左上方小框放大顯示。斜線表示 2026 年換人且換黨執政；苗栗縣（鍾東錦由無黨籍改國民黨籍）與新竹市（高虹安由民眾黨改無黨籍）為同一人連任，不計入。</p>
+  <p class="ev-note">金門縣、連江縣以左上方小框放大顯示。斜線表示 2026 年換人且換黨執政；苗栗縣（鍾東錦由無黨籍改國民黨籍）與新竹市（高虹安由民眾黨改無黨籍）為同一人連任，不計入。方塊圖中每個縣市大小相同，位置為示意。</p>
 </section>
 
 <section class="ev-two">
@@ -421,6 +425,10 @@ dash.onData(() => {
     if (!b._ev){ b._ev = 1; b.addEventListener('click', () => { EV.mode = b.dataset.mode; document.querySelectorAll('#ev-map-sec .ev-mode').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === EV.mode ? 'true' : 'false')); document.querySelectorAll('#ev-map-sec [data-legend]').forEach(l => { l.hidden = l.dataset.legend !== EV.mode; }); dash.draw('map'); }); }
   });
   document.querySelectorAll('#ev-map-sec [data-legend]').forEach(l => { l.hidden = l.dataset.legend !== EV.mode; });
+  document.querySelectorAll('#ev-map-sec .ev-vbtn').forEach(b => {
+    b.setAttribute('aria-pressed', EV.viewNow && b.dataset.view === EV.viewNow() ? 'true' : 'false');
+    if (!b._ev){ b._ev = 1; b.addEventListener('click', () => { EV.view = b.dataset.view; document.querySelectorAll('#ev-map-sec .ev-vbtn').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === EV.view ? 'true' : 'false')); dash.draw('map'); }); }
+  });
 });
 </script>
 
@@ -454,6 +462,7 @@ dash.draw('map', (el) => {
     if (mode === 'win22') return EV.color(r.winner_party_2022);
     return r[pk + '_swing'] === null ? 'var(--color-panel)' : swingC(r[pk + '_swing']);
   }
+  if (EV.viewNow() === 'tile'){ EV.drawTiles(el, by, W, fill, isChg, pk, mode); return; }
   el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
     .attr('aria-label', '台灣 22 縣市地圖：' + (mode === 'win26' ? '2026 縣市長勝選政黨' : mode === 'win22' ? '2022 縣市長勝選政黨' : (pk === 'kmt' ? '國民黨' : '民進黨') + '得票 2022 至 2026 增減'));
@@ -491,7 +500,7 @@ dash.draw('map', (el) => {
     .style('cursor', 'pointer')
     .on('mousemove', (ev, f) => showTip(ev, by.get(f.properties.COUNTYNAME)))
     .on('mouseleave', () => tip.style('display', 'none'))
-    .on('click', (ev, f) => { EV.sel = f.properties.COUNTYNAME; dash.draw('map'); dash.draw('detail'); });
+    .on('click', (ev, f) => EV.pick(f.properties.COUNTYNAME));
   if (isChg){
     sel.filter(f => { const r = by.get(f.properties.COUNTYNAME); return r && r[pk + '_swing'] === null; })
       .style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '2 2');
@@ -558,6 +567,55 @@ dash.draw('detail', (el) => {
     line.append('i').attr('class', 'ev-sw').style('background', c);
     line.append('span').text(r[k + '_vote_change'] === null ? nm + '：無法比較（任一年未推薦候選人）' : nm + '：' + EV.fmt(r[k + '_votes_2022'], 'int') + ' → ' + EV.fmt(r[k + '_votes_2026'], 'int') + ' 票，' + EV.fmt(r[k + '_vote_change'], 'signed') + ' 票（' + EV.fmt(r[k + '_swing'], 'pp') + ' 個百分點）');
   });
+});
+</script>
+
+<script>
+EV.viewNow = () => EV.view || (window.innerWidth < 700 ? 'tile' : 'geo');
+EV.defaultSel = (rows) => { const c = rows.filter(r => r.margin_pp !== null).sort((a, b) => a.margin_pp - b.margin_pp)[0]; return c ? c.county : rows[0].county; };
+EV.pick = (name, fromSelect) => {
+  EV.sel = name; dash.draw('map'); dash.draw('detail'); dash.draw('pick');
+  const box = document.getElementById('ev-detail');
+  if (!fromSelect && box && window.innerWidth < 700) box.scrollIntoView({behavior: 'smooth', block: 'start'});
+};
+EV.TILES = {'連江縣':[0,0],'台北市':[4,0],'基隆市':[5,0],'金門縣':[0,1],'桃園市':[3,1],'新北市':[4,1],'新竹市':[2,2],'新竹縣':[3,2],'宜蘭縣':[4,2],'苗栗縣':[2,3],'台中市':[3,3],'彰化縣':[2,4],'南投縣':[3,4],'花蓮縣':[4,4],'澎湖縣':[0,5],'雲林縣':[2,5],'嘉義縣':[3,5],'嘉義市':[2,6],'台東縣':[4,6],'台南市':[2,7],'高雄市':[3,7],'屏東縣':[3,8]};
+EV.drawTiles = (el, by, W, fill, isChg, pk, mode) => {
+  el.replaceChildren();
+  const gap = 4, extra = 10, s = Math.min(76, Math.floor((W - extra - 5 * gap) / 6)), H = 9 * s + 8 * gap;
+  const TW = 6 * s + 5 * gap + extra;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${TW} ${H}`).style('max-width', TW + 'px').attr('role', 'img')
+    .attr('aria-label', '台灣 22 縣市方塊圖，每格一個縣市，位置為示意');
+  const pat = svg.append('defs').append('pattern').attr('id', 'ev-hatch-t').attr('patternUnits', 'userSpaceOnUse').attr('width', 6).attr('height', 6).attr('patternTransform', 'rotate(45)');
+  pat.append('rect').attr('width', 2.2).attr('height', 6).style('fill', 'rgba(255,255,255,0.6)');
+  const names = Object.keys(EV.TILES);
+  const pos = n => { const [c, r] = EV.TILES[n]; return [c * (s + gap) + (c > 0 ? extra : 0), r * (s + gap)]; };
+  const g = svg.selectAll('g.t').data(names).join('g').attr('class', 't').attr('transform', n => `translate(${pos(n)[0]},${pos(n)[1]})`).style('cursor', 'pointer')
+    .on('click', (ev, n) => EV.pick(n));
+  g.append('rect').attr('width', s).attr('height', s).attr('rx', 6)
+    .style('fill', n => fill(by.get(n)))
+    .style('stroke', n => n === EV.sel ? 'var(--color-fg)' : (isChg && (by.get(n) || {})[pk + '_swing'] === null ? 'var(--color-fg-muted)' : 'none'))
+    .attr('stroke-width', n => n === EV.sel ? 3 : 1).attr('stroke-dasharray', n => n !== EV.sel && isChg && (by.get(n) || {})[pk + '_swing'] === null ? '3 3' : null);
+  if (mode === 'win26') g.filter(n => (by.get(n) || {}).flipped === 'Y').append('rect').attr('width', s).attr('height', s).attr('rx', 6)
+    .style('fill', 'url(#ev-hatch-t)').style('pointer-events', 'none');
+  const fs = s < 52 ? 10 : 11;
+  const t = g.append('text').attr('x', s / 2).attr('y', s / 2 - 2).attr('text-anchor', 'middle').style('pointer-events', 'none')
+    .style('font-size', fs + 'px').style('fill', isChg ? 'var(--color-fg)' : '#fff')
+    .style('paint-order', 'stroke').style('stroke', isChg ? 'var(--color-bg)' : 'rgba(0,0,0,0.3)').style('stroke-width', '2px');
+  const shortName = n => /^(新竹|嘉義)/.test(n) ? n : n.replace(/[縣市]$/, '');
+  t.append('tspan').attr('x', s / 2).text(shortName);
+  t.append('tspan').attr('x', s / 2).attr('dy', '1.25em').text(n => {
+    const r = by.get(n); if (!r) return '';
+    if (!isChg) return EV.short(mode === 'win22' ? r.winner_party_2022 : r.winner_party);
+    return r[pk + '_vote_change'] === null ? '—' : EV.wan(r[pk + '_vote_change']);
+  });
+};
+dash.draw('pick', (sel) => {
+  const d = dash.data('county');
+  if (d.status !== 'ok'){ sel.replaceChildren(); return; }
+  if (!EV.sel) EV.sel = EV.defaultSel(d.data);
+  sel.replaceChildren(...d.data.map(r => new Option(r.county, r.county)));
+  sel.value = EV.sel;
+  sel.onchange = () => EV.pick(sel.value, true);
 });
 </script>
 
