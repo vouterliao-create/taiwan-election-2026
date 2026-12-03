@@ -1436,6 +1436,7 @@ EV.loadVill = (county) => {
   return rec;
 };
 EV.VXC = {'時代力量': '#e0b400', '台灣基進': '#b5523b', '親民黨': '#f08a24', '台灣綠黨': '#6fbf4a', '新黨': '#d9c84a', '台灣團結聯盟': '#8b6b3d', '台灣民眾黨': '#c98a26'};
+EV.VFAR = new Set(['烏坵鄉']);  // 距離本島太遠、會讓地圖縮得很小的離島鄉鎮，不納入畫面範圍
 EV.vcol = p => EV.VXC[p] || EV.color(p);
 EV.vshort = p => ({'中國國民黨': '國民黨', '民主進步黨': '民進黨', '台灣民眾黨': '民眾黨'})[p] || p;
 EV.vramp = (p, m) => d3.interpolateRgb('#1b2230', EV.vcol(p))([0.42, 0.6, 0.8, 1][d3.bisectRight([0.05, 0.10, 0.20], m)]);
@@ -1554,13 +1555,18 @@ EV.exitVill = () => { EV.vzoom = null; EV.vsel = null; EV.vzt = null; EV.vzone =
 EV.vredraw = () => { dash.draw('map'); dash.draw('vill'); };
 (function(){
   const enter0 = EV.enter, bar0 = EV.selBar;
-  EV.enter = (name) => { EV.vzoom = null; EV.vsel = null; enter0(name); dash.draw('vill'); };
+  // 第二層直接進村里開票地圖；原本的議員選區總覽改由按鈕進入
+  EV.enterCouncil = (name) => { EV.vzoom = null; EV.vsel = null; enter0(name); dash.draw('vill'); };
+  EV.enter = (name) => EV.villHas(name) ? EV.enterVill(name) : EV.enterCouncil(name);
   EV.selBar = (el) => {
     bar0(el);
     if (!EV.sel || !EV.villHas(EV.sel)) return;
-    d3.select(el).select('.ev-selbar').insert('button', '.ev-sub').attr('type', 'button').attr('class', 'ev-vbtn ev-enter')
-      .text('村里開票地圖 →').on('click', () => EV.enterVill(EV.sel));
+    const name = EV.sel, bar = d3.select(el).select('.ev-selbar');
+    bar.select('.ev-enter').text('進入村里開票地圖 →').on('click', () => EV.enterVill(name));
+    bar.insert('button', '.ev-sub').attr('type', 'button').attr('class', 'ev-vbtn').text('議員選區總覽').on('click', () => EV.enterCouncil(name));
   };
+  const hint = [...document.querySelectorAll('#ev-detail label.ev-note')][0];
+  if (hint && hint.firstChild && hint.firstChild.nodeType === 3) hint.firstChild.nodeValue = hint.firstChild.nodeValue.replace('點兩下進入議員選區', '點兩下進入村里開票地圖');
   EV.syncZoomUI = () => document.querySelectorAll('#ev-map-sec [data-legend]').forEach(l => { l.hidden = !!(EV.zoom || EV.vzoom) || l.dataset.legend !== EV.mode; });
   document.querySelectorAll('#ev-map-sec .ev-modes').forEach(g => g.addEventListener('click', e => {
     if (e.target.closest('button') && !e.target.closest('#ev-vctl')){ EV.vzoom = null; EV.vsel = null; dash.draw('vill'); }
@@ -1579,6 +1585,7 @@ EV.drawVillMap = (el, W) => {
   const head = d3.select(el).append('div').attr('class', 'ev-zbar');
   head.append('button').attr('type', 'button').attr('class', 'ev-vbtn').text('← 返回全台').on('click', EV.exitVill);
   const ttl = head.append('span').attr('class', 'ev-ztitle').text(county + '．村里開票');
+  head.append('button').attr('type', 'button').attr('class', 'ev-vbtn').text('議員選區總覽').on('click', () => EV.enterCouncil(county));
   if (L.status !== 'ok'){
     const p = d3.select(el).append('p').attr('class', 'ev-note');
     if (L.status === 'loading') p.text('載入' + county + '村里資料中…');
@@ -1625,14 +1632,17 @@ EV.drawVillMap = (el, W) => {
   [...P.towns.keys(), ...P.units.map(u => u.t + ' ' + u.v)].forEach(n => dl.append('option').attr('value', n));
 
   const parts = [];
-  vf.forEach(f => (f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]).forEach(c => parts.push({type: 'Feature', geometry: {type: 'Polygon', coordinates: c}})));
+  const hasData = vf.filter(f => P.byCode.has(f.properties.c) && !EV.VFAR.has(f.properties.t));
+  (hasData.length ? hasData : vf).forEach(f => (f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates]).forEach(c => parts.push({type: 'Feature', geometry: {type: 'Polygon', coordinates: c}})));
   const cen = parts.map(f => d3.geoCentroid(f)), mx = d3.median(cen, c => c[0]), my = d3.median(cen, c => c[1]);
   const fc = {type: 'FeatureCollection', features: parts.filter((f, i) => Math.abs(cen[i][0] - mx) < 1.2 && Math.abs(cen[i][1] - my) < 1.2)};
-  const far = parts.length - fc.features.length;
   const bb = d3.geoPath(d3.geoMercator().fitWidth(W - 20, fc)).bounds(fc);
-  const H = Math.max(300, Math.min(680, Math.ceil(bb[1][1] - bb[0][1]) + 20));
+  const H = Math.max(220, Math.min(680, Math.ceil(bb[1][1] - bb[0][1]) + 20));
   const P1 = d3.geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], fc), path = d3.geoPath(P1);
   const isV = EV.vlevel === 'v';
+  const outside = vf.filter(f => { const [[x0, y0], [x1, y1]] = path.bounds(f); return x1 < 0 || x0 > W || y1 < 0 || y0 > H; });
+  const offT = [...new Set(outside.filter(f => P.byCode.has(f.properties.c) && !hasData.some(h => h.properties.t === f.properties.t)).map(f => f.properties.t))];
+  const far = offT.length ? '地圖畫面外另有' + offT.join('、') + '，數字已計入。' : outside.length ? '畫面不含遠方無人離島。' : '';
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
     .attr('aria-label', county + EV.vkn(county, EV.vel) + '選舉各' + (isV ? '村里' : '鄉鎮市區') + '開票結果地圖');
   const gz = svg.append('g'), g = gz.append('g');
@@ -1740,7 +1750,7 @@ EV.drawVillMap = (el, W) => {
     d3.range(6).forEach(i => sw(s, sc(sc.lo + (sc.hi - sc.lo) * i / 5)));
     s.append('span').text(EV.pct(sc.hi, 1));
   }
-  d3.select(el).append('p').attr('class', 'ev-note').text('點村里或鄉鎮市區查看下方細節；用 ＋／－ 或雙指（觸控板按住 Ctrl 捲動）放大，放大後可拖曳。' + (multi ? '白色粗線為選區界線。' : '') + (far ? '遠方離島（如東沙、太平島）不在畫面內，數字仍計入。' : ''));
+  d3.select(el).append('p').attr('class', 'ev-note').text('點村里或鄉鎮市區查看下方細節；用 ＋／－ 或雙指（觸控板按住 Ctrl 捲動）放大，放大後可拖曳。' + (multi ? '白色粗線為選區界線。' : '') + far);
 };
 
 dash.draw('vill', (el) => {
