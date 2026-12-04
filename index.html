@@ -245,17 +245,21 @@ window.dash = (function(){
 </section>
 
 <section class="ev-sec" id="ev-shift-sec">
-  <h2>2022 → 2026 縣市長選舉，得票率差距的變化</h2>
-  <p class="ev-lede"><b data-draw="num" data-source="shiftCount" data-field="toward_dpp" data-row="0">—</b> 個縣市往民進黨移動，<b data-draw="num" data-source="shiftCount" data-field="toward_blue" data-row="0">—</b> 個縣市往藍營移動。</p>
-  <div class="ev-legend">
-    <span><i class="ev-sw ev-dot" style="background:#4a7dff"></i>往藍營移動</span>
-    <span><i class="ev-sw ev-dot" style="background:#22b46a"></i>往民進黨移動</span>
-    <span><i class="ev-sw ev-hollow"></i>2022 年</span>
-    <span><i class="ev-sw ev-dot" style="background:var(--color-fg)"></i>2026 年</span>
+  <h2>2022 → 2026 各縣市變化</h2>
+  <p class="ev-lede">一次看一個縣市：兩大陣營的得票率四年來往哪裡跑、跑了多遠。</p>
+  <div class="ev-zbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
+    <label class="ev-note" style="display:flex;gap:6px;align-items:center;margin:0">縣市 <select class="dash-select" id="ev-shift-pick" aria-label="選擇縣市"></select></label>
     <button type="button" class="ev-vbtn" id="ev-shift-replay">▶ 重播動畫</button>
   </div>
-  <div class="ev-chart" id="ev-shift" data-draw="shift" data-source="shift"></div>
-  <p class="ev-note">差距＝民進黨候選人得票率減主要對手（得票最高的非民進黨候選人）得票率，正值為民進黨領先。主要對手多為國民黨；新竹市為高虹安，嘉義市 2026 為張啓楷（民眾黨），嘉義縣 2026 為吳品叡、苗栗縣 2022 為鍾東錦（皆無黨籍）。花蓮縣、金門縣、連江縣任一年無民進黨候選人，未列入。縣市依 2026 有效票數由多至少排列。版面參考天下雜誌「2022→2026 年縣市長選舉，得票率差距的變化」圖表。</p>
+  <div class="ev-legend">
+    <span><i class="ev-sw ev-hollow"></i>虛線小人：2022 年得票率</span>
+    <span><i class="ev-sw ev-dot" style="background:#22b46a"></i><i class="ev-sw ev-dot" style="background:#4a7dff"></i>實心小人：2026 年得票率（顏色為政黨）</span>
+  </div>
+  <div class="ev-chart" id="ev-shift" data-draw="shift" data-source="cand26 cand22"></div>
+  <p class="ev-note">比較基準：各陣營在該縣市的「得票率」（得票數 ÷ 有效票），2022 與 2026 兩次縣市長選舉相比，不是比得票數。兩年都有民進黨候選人的縣市，以民進黨為一方、其他候選人中得票最高者為「主要對手」；花蓮、金門、連江以國民黨為一方。主要對手兩年可能是不同人、不同黨，名字與顏色以當年為準。</p>
+  <h3 style="margin-top:20px">各縣市一覽：民進黨與主要對手的差距移動了多少</h3>
+  <div class="ev-chart" id="ev-shift-all" data-draw="shiftAll" data-source="shift"></div>
+  <p class="ev-note">差距＝民進黨得票率減主要對手得票率；數字為 2026 差距減 2022 差距（百分點）。例如 +10 表示民進黨相對主要對手多拿了 10 個百分點。點一列可在上方看該縣市。花蓮、金門、連江任一年無民進黨候選人，未列入。</p>
 </section>
 
 <section class="ev-sec" id="ev-why-sec">
@@ -932,70 +936,166 @@ dash.calc('shiftCount', {
 });
 document.querySelectorAll('#ev-shift-replay').forEach(b => b.addEventListener('click', () => { EV.shiftPlay = true; dash.draw('shift'); }));
 dash.draw('shift', (el) => {
-  if (!EV.gate(el, ['shift'])) return;
-  const data = dash.data('shift').data;
+  if (!EV.gate(el, ['cand26', 'cand22'])) return;
+  const c26 = dash.data('cand26').data, c22 = dash.data('cand22').data;
+  const names = [...new Set(c26.map(r => r.county))];
+  if (!EV.shiftC || !names.includes(EV.shiftC)) EV.shiftC = names.includes(EV.sel) ? EV.sel : '台中市';
+  const pick = document.getElementById('ev-shift-pick');
+  if (pick && !pick.options.length){
+    names.forEach(n => pick.add(new Option(n, n)));
+    pick.addEventListener('change', () => { EV.shiftC = pick.value; EV.shiftPlay = true; dash.draw('shift'); });
+  }
+  if (pick) pick.value = EV.shiftC;
   if (!EV._shiftIO && window.IntersectionObserver){
     const cb = entries => { if (entries.some(e => e.isIntersecting) && !EV.shiftPlayed){ EV.shiftPlay = true; dash.draw('shift'); } };
-    try { EV._shiftIO = new IntersectionObserver(cb, {root: document, threshold: 0.25}); } catch (e) { EV._shiftIO = new IntersectionObserver(cb, {threshold: 0.25}); }
+    EV._shiftIO = new IntersectionObserver(cb, {threshold: 0.25});
     EV._shiftIO.observe(el);
   }
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animate = EV.shiftPlay && !reduce;
   const atStart = !EV.shiftPlayed && !EV.shiftPlay && !reduce && !!window.IntersectionObserver;
   if (EV.shiftPlay){ EV.shiftPlay = false; EV.shiftPlayed = true; }
+
+  // 每年：錨定政黨（兩年都有民進黨候選人就用民進黨，否則國民黨）、主要對手（錨定政黨以外得票最高者）、其他
+  const county = EV.shiftC;
+  const year = rows => {
+    rows = rows.map(r => ({...r, votes: +r.votes})).sort((a, b) => b.votes - a.votes);
+    return {rows, total: d3.sum(rows, r => r.votes)};
+  };
+  const Y = {2022: year(c22.filter(r => r.county === county)), 2026: year(c26.filter(r => r.county === county))};
+  const has = (y, p) => Y[y].rows.some(r => r.party === p);
+  const anchor = has(2022, '民主進步黨') && has(2026, '民主進步黨') ? '民主進步黨' : '中國國民黨';
+  const side = (y, kind) => {
+    const {rows, total} = Y[y];
+    const mine = rows.filter(r => r.party === anchor).slice(0, 1), opp = rows.filter(r => r !== mine[0])[0];
+    if (kind === 'a') return mine.length ? {v: d3.sum(mine, r => r.votes), name: mine.map(r => r.candidate).join('＋'), party: anchor, pct: d3.sum(mine, r => r.votes) / total * 100} : null;
+    if (kind === 'o') return opp ? {v: opp.votes, name: opp.candidate, party: opp.party, pct: opp.votes / total * 100} : null;
+    const rest = rows.filter(r => r !== mine[0] && r !== opp);
+    return rest.length ? {v: d3.sum(rest, r => r.votes), name: rest.length + ' 人', party: '其他', pct: d3.sum(rest, r => r.votes) / total * 100} : null;
+  };
+  const short = p => ({'中國國民黨': '國民黨', '民主進步黨': '民進黨', '台灣民眾黨': '民眾黨'})[p] || p;
+  const pcol = p => p === '其他' ? '#8b93a1' : (EV.VXC && EV.VXC[p]) || EV.color(p);
+  const rowsDef = [
+    {k: 'a', label: short(anchor)},
+    {k: 'o', label: '主要對手'},
+    {k: 'r', label: '其他候選人'}
+  ].map(d => ({...d, a: side(2022, d.k), b: side(2026, d.k)})).filter(d => (d.a || d.b) && (d.k !== 'r' || Math.max(d.a ? d.a.pct : 0, d.b ? d.b.pct : 0) >= 3));
+
   el.replaceChildren();
-  const W = Math.max(300, el.clientWidth || 600), rowH = 28, top = 34, bottom = 30, H = top + bottom + data.length * rowH;
+  const root = d3.select(el);
+  // 一句話重點
+  const A = rowsDef[0], O = rowsDef.find(d => d.k === 'o');
+  const pp = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1);
+  const fmtSide = s => s ? s.name + ' ' + s.pct.toFixed(1) + '%' : '無候選人';
+  const m22 = A.a && O && O.a ? A.a.pct - O.a.pct : null, m26 = A.b && O && O.b ? A.b.pct - O.b.pct : null;
+  const lead = m => m == null ? '—' : (m >= 0 ? short(anchor) : '主要對手') + '領先 ' + Math.abs(m).toFixed(Math.abs(m) < 1 ? 2 : 1);
+  const head = root.append('div').attr('class', 'ev-shift-head');
+  head.append('div').attr('class', 'ev-shift-big').text(county);
+  const sum = head.append('p').attr('class', 'ev-lede').style('margin', '4px 0 0');
+  const piece = (txt, col) => sum.append('span').style('color', col || null).text(txt);
+  if (A.a && A.b){ piece(short(anchor) + '得票率 ' + A.a.pct.toFixed(1) + '% → ' + A.b.pct.toFixed(1) + '%（' + pp(A.b.pct - A.a.pct) + '）', pcol(anchor)); piece('；'); }
+  if (O && O.a && O.b){ piece(O.a.name === O.b.name ? '主要對手' + O.b.name + ' ' + O.a.pct.toFixed(1) + '% → ' + O.b.pct.toFixed(1) + '%（' + pp(O.b.pct - O.a.pct) + '）' : '主要對手由' + fmtSide(O.a) + ' 變成' + fmtSide(O.b) + '（' + pp(O.b.pct - O.a.pct) + '）', pcol(O.b.party)); piece('。'); }
+  if (m22 != null && m26 != null){
+    const sh = m26 - m22;
+    sum.append('br');
+    piece('兩者差距：2022 ' + lead(m22) + ' → 2026 ' + lead(m26) + ' 個百分點，');
+    piece((sh >= 0 ? '往' + short(anchor) : '往對手') + '移動 ' + Math.abs(sh).toFixed(1) + ' 個百分點', sh >= 0 ? pcol(anchor) : pcol(O.b.party)).style('font-weight', '600');
+    piece('。');
+  }
+
+  // 小人移動圖
+  const W = Math.max(300, el.clientWidth || 600), narrow = W < 520;
+  const left = narrow ? 8 : 92, right = 24, rowH = narrow ? 96 : 84, top = 18, bottom = 28;
+  const H = top + bottom + rowsDef.length * rowH;
+  const maxP = Math.min(100, Math.ceil(d3.max(rowsDef, d => Math.max(d.a ? d.a.pct : 0, d.b ? d.b.pct : 0)) / 10) * 10 + 5);
+  const x = d3.scaleLinear([0, maxP], [left + 14, W - right - 14]);
+  const svg = root.append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', county + ' 2022 與 2026 年縣市長選舉得票率變化：' + rowsDef.map(d => d.label + ' ' + (d.a ? d.a.pct.toFixed(1) : 0) + '% 到 ' + (d.b ? d.b.pct.toFixed(1) : 0) + '%').join('；'));
+  const ticks = d3.range(0, maxP + 1, 10);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', t => x(t)).attr('x2', t => x(t)).attr('y1', top).attr('y2', H - bottom)
+    .style('stroke', 'var(--cds-chart-grid, #2a3140)').attr('stroke-dasharray', t => t === 50 ? null : '3 4');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', t => x(t)).attr('y', H - bottom + 16).attr('text-anchor', 'middle')
+    .style('font-size', '11px').style('fill', 'var(--cds-text-secondary, #9aa4b2)').text(t => t + '%');
+  // 小人：頭＋身體＋腿，原點在腳底中央
+  const person = (g, col, ghost) => {
+    g.append('circle').attr('cx', 0).attr('cy', -27).attr('r', 5);
+    g.append('path').attr('d', 'M-7,-19 Q-7,-21 -5,-21 L5,-21 Q7,-21 7,-19 L7,-7 L3.6,-7 L3.6,0 L0.8,0 L0.8,-7 L-0.8,-7 L-0.8,0 L-3.6,0 L-3.6,-7 L-7,-7 Z');
+    g.selectAll('circle,path').style('fill', ghost ? 'none' : col).style('stroke', ghost ? col : 'var(--color-bg, #0f141b)')
+      .attr('stroke-width', ghost ? 1.3 : 1).attr('stroke-dasharray', ghost ? '2.5 2' : null).style('opacity', ghost ? 0.85 : 1);
+    return g;
+  };
+  const g = svg.selectAll('g.r').data(rowsDef).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * rowH})`);
+  const base = narrow ? 62 : 52;
+  g.append('text').attr('x', narrow ? left : left - 10).attr('y', narrow ? 12 : base - 10).attr('text-anchor', narrow ? 'start' : 'end')
+    .style('font-size', '13px').style('font-weight', '600').style('fill', d => pcol(d.b ? d.b.party : d.a.party)).text(d => d.label);
+  g.append('line').attr('x1', x(0)).attr('x2', x(maxP)).attr('y1', base).attr('y2', base).style('stroke', 'var(--color-border-line, #2a3140)');
+  const p0 = d => d.a ? d.a.pct : 0, p1 = d => d.b ? d.b.pct : 0;
+  const trail = g.append('rect').attr('y', base - 5).attr('height', 5).attr('rx', 2.5)
+    .style('fill', d => pcol(d.b ? d.b.party : d.a.party)).style('opacity', 0.45);
+  const setTrail = (sel, f) => sel.attr('x', d => Math.min(x(p0(d)), x(f(d)))).attr('width', d => d.b && d.a ? Math.abs(x(f(d)) - x(p0(d))) : 0);
+  g.filter(d => d.a).each(function(d){ person(d3.select(this).append('g').attr('transform', `translate(${x(d.a.pct)},${base}) scale(${narrow ? 1 : 1.3})`), pcol(d.a.party), true); });
+  const run = g.filter(d => d.b).append('g');
+  const S = narrow ? 1 : 1.3;
+  run.each(function(d){ person(d3.select(this).append('g').attr('transform', `scale(${S})`), pcol(d.b.party), false); });
+  const lab0 = g.filter(d => d.a).append('text').attr('y', base - (narrow ? 38 : 46)).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', 'var(--cds-text-secondary, #9aa4b2)')
+    .attr('x', d => x(d.a.pct)).text(d => '2022 ' + d.a.name + ' ' + d.a.pct.toFixed(1) + '%');
+  const lab1 = g.filter(d => d.b).append('text').attr('y', base + 18).attr('text-anchor', 'middle').style('font-size', '12px').style('font-weight', '600').style('fill', 'var(--color-fg, #e6edf3)')
+    .text(d => '2026 ' + d.b.name + ' ' + d.b.pct.toFixed(1) + '%（' + (d.a ? pp(d.b.pct - d.a.pct) : '新') + '）');
+  // 名字標籤不要超出畫面
+  const clampX = (sel, f) => sel.attr('x', function(d){ const w = this.getComputedTextLength() / 2; return Math.max(w + 2, Math.min(W - w - 2, x(f(d)))); });
+  clampX(lab0, p0);
+  const goneNote = g.filter(d => d.a && !d.b).append('text').attr('y', base + 18).style('font-size', '12px').style('fill', 'var(--cds-text-secondary, #9aa4b2)')
+    .text('2026 無候選人').attr('x', d => x(d.a.pct)).attr('text-anchor', 'middle');
+  clampX(goneNote, p0);
+  const place = (t) => {
+    run.attr('transform', d => `translate(${x(p0(d) + (p1(d) - p0(d)) * t)},${base})`);
+    setTrail(trail, d => p0(d) + (p1(d) - p0(d)) * t);
+    clampX(lab1, d => p0(d) + (p1(d) - p0(d)) * t);
+  };
+  if (animate){
+    place(0); lab1.style('opacity', 0);
+    const dur = 1800;
+    svg.transition().duration(dur).delay(200).ease(d3.easeCubicInOut).tween('run', () => t => {
+      place(t);
+      const hop = t < 1 ? -Math.abs(Math.sin(t * Math.PI * 9)) * 4 : 0;
+      run.attr('transform', d => `translate(${x(p0(d) + (p1(d) - p0(d)) * t)},${base + hop})`);
+    }).on('end', () => lab1.transition().duration(300).style('opacity', 1));
+  } else if (atStart){ place(0); lab1.style('opacity', 0); }
+  else place(1);
+
+  // 得票數變化
+  const votes = root.append('p').attr('class', 'ev-note');
+  const n = d3.format(',');
+  votes.text('得票數：' + rowsDef.filter(d => d.k !== 'r').map(d => d.label + ' ' + (d.a ? n(d.a.v) : 0) + ' → ' + (d.b ? n(d.b.v) : 0) + ' 票' + (d.a && d.b ? '（' + (d.b.v >= d.a.v ? '+' : '−') + n(Math.abs(d.b.v - d.a.v)) + '）' : '')).join('；')
+    + '。有效票 ' + n(Y[2022].total) + ' → ' + n(Y[2026].total) + '。');
+});
+
+dash.draw('shiftAll', (el) => {
+  if (!EV.gate(el, ['shift'])) return;
+  const data = dash.data('shift').data.slice().sort((a, b) => b.shift - a.shift);
+  el.replaceChildren();
+  const W = Math.max(300, el.clientWidth || 600), rowH = 22, top = 22, bottom = 24, H = top + bottom + data.length * rowH;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', '各縣市 2022 與 2026 年縣市長選舉民進黨與主要對手得票率差距，空心點為 2022 年、實心點為 2026 年');
+    .attr('aria-label', '各縣市民進黨與主要對手得票率差距的變化，長條往右為往民進黨移動、往左為往藍營移動');
   const tmp = svg.append('text').style('font-size', '12px'); let lw = 0;
   data.forEach(d => { tmp.text(d.county); lw = Math.max(lw, tmp.node().getComputedTextLength()); }); tmp.remove();
-  const M = Math.ceil(d3.max(data, d => Math.max(Math.abs(d.margin_2022), Math.abs(d.margin_2026))) / 10) * 10;
-  const left = Math.ceil(lw) + 14, right = 44;
-  const x = d3.scaleLinear([-M, M], [left, W - right]);
-  const defs = svg.append('defs');
-  const grad = (id, c, rev) => { const g = defs.append('linearGradient').attr('id', id).attr('x1', rev ? 1 : 0).attr('x2', rev ? 0 : 1).attr('y1', 0).attr('y2', 0);
-    g.append('stop').attr('offset', '0%').attr('stop-color', c).attr('stop-opacity', 0.05); g.append('stop').attr('offset', '100%').attr('stop-color', c).attr('stop-opacity', 0.75); };
-  grad('evs-g', '#22b46a', false); grad('evs-b', '#4a7dff', true);
-  const ticks = d3.range(-M, M + 1, 10);
-  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', t => x(t)).attr('x2', t => x(t)).attr('y1', top - 6).attr('y2', H - bottom)
-    .style('stroke', t => t === 0 ? 'var(--color-fg)' : 'var(--cds-chart-grid)').attr('stroke-width', t => t === 0 ? 1.5 : 1).attr('stroke-dasharray', t => t === 0 ? null : '3 4');
-  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', t => x(t)).attr('y', H - bottom + 18).attr('text-anchor', 'middle')
-    .style('font-size', '11px').style('fill', 'var(--cds-text-secondary)').text(t => Math.abs(t));
-  svg.append('text').attr('x', x(0) - 8).attr('y', 14).attr('text-anchor', 'end').style('font-size', '12px').style('fill', '#7aa2ff').text('← 藍營領先');
-  svg.append('text').attr('x', x(0) + 8).attr('y', 14).style('font-size', '12px').style('fill', '#4fd18b').text('民進黨領先 →');
-  const tip = d3.select(el).append('div').attr('class', 'ev-tip').style('display', 'none');
-  const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * rowH + rowH / 2})`);
-  g.append('text').attr('x', left - 10).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', '12px').style('fill', 'var(--color-fg)').text(d => d.county);
-  const col = d => d.shift >= 0 ? '#22b46a' : '#4a7dff';
-  const trail = g.append('rect').attr('y', -4).attr('height', 8).attr('rx', 4).style('fill', d => d.shift >= 0 ? 'url(#evs-g)' : 'url(#evs-b)');
-  const setTrail = (sel, f) => sel.attr('x', d => Math.min(x(d.margin_2022), x(f(d)))).attr('width', d => Math.abs(x(f(d)) - x(d.margin_2022)));
-  g.append('circle').attr('cx', d => x(d.margin_2022)).attr('r', 5).style('fill', 'none').style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '2 2').attr('stroke-width', 1.2);
-  const dot = g.append('circle').attr('r', 6.5).style('fill', col).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
-  const lab = g.append('text').attr('dy', '0.35em').style('font-size', '11px').style('font-weight', '600').style('fill', 'var(--color-fg)')
-    .text(d => (d.shift > 0 ? '+' : d.shift < 0 ? '−' : '±') + Math.abs(d.shift).toFixed(1));
-  const labX = (d, v) => d.shift >= 0 ? x(v) + 10 : x(v) - 10;
-  lab.attr('text-anchor', d => d.shift >= 0 ? 'start' : 'end');
-  if (animate){
-    setTrail(trail, d => d.margin_2022); dot.attr('cx', d => x(d.margin_2022)); lab.attr('x', d => labX(d, d.margin_2022)).style('opacity', 0);
-    const tr = (sel, i) => sel.transition().delay((d, j) => 250 + j * 70).duration(1400).ease(d3.easeCubicInOut);
-    tr(trail).call(s => setTrail(s, d => d.margin_2026));
-    tr(dot).attr('cx', d => x(d.margin_2026));
-    tr(lab).attr('x', d => labX(d, d.margin_2026)).style('opacity', 1);
-  } else if (atStart){
-    setTrail(trail, d => d.margin_2022); dot.attr('cx', d => x(d.margin_2022)); lab.attr('x', d => labX(d, d.margin_2022)).style('opacity', 0);
-  } else {
-    setTrail(trail, d => d.margin_2026); dot.attr('cx', d => x(d.margin_2026)); lab.attr('x', d => labX(d, d.margin_2026));
-  }
-  g.append('rect').attr('x', 0).attr('y', -rowH / 2).attr('width', W).attr('height', rowH).style('fill', 'transparent')
-    .on('mousemove', (ev, d) => {
-      const [mx, my] = d3.pointer(ev, el); const f = v => (v >= 0 ? '民進黨領先 ' : '藍營領先 ') + Math.abs(v).toFixed(2);
-      tip.style('display', 'block').selectAll('*').remove();
-      tip.append('b').text(d.county + '　' + (d.shift >= 0 ? '往民進黨' : '往藍營') + ' ' + Math.abs(d.shift).toFixed(2) + ' 個百分點');
-      tip.append('div').text('2022：' + f(d.margin_2022) + '（對手 ' + d.opp_2022 + '）');
-      tip.append('div').text('2026：' + f(d.margin_2026) + '（對手 ' + d.opp_2026 + '）');
-      tip.style('left', Math.max(0, Math.min(mx + 12, W - 250)) + 'px').style('top', (my + 12) + 'px');
-    })
-    .on('mouseleave', () => tip.style('display', 'none'));
+  const M = Math.ceil(d3.max(data, d => Math.abs(d.shift)) / 10) * 10;
+  const left = Math.ceil(lw) + 12, x = d3.scaleLinear([-M, M], [left, W - 40]);
+  svg.append('text').attr('x', x(0) - 6).attr('y', 12).attr('text-anchor', 'end').style('font-size', '12px').style('fill', '#7aa2ff').text('← 往藍營');
+  svg.append('text').attr('x', x(0) + 6).attr('y', 12).style('font-size', '12px').style('fill', '#4fd18b').text('往民進黨 →');
+  const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * rowH})`)
+    .style('cursor', 'pointer').on('click', (ev, d) => {
+      EV.shiftC = d.county; EV.shiftPlay = true; dash.draw('shift'); dash.draw('shiftAll');
+      const s = document.getElementById('ev-shift-sec'); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  g.append('rect').attr('x', 0).attr('width', W).attr('height', rowH).style('fill', d => d.county === EV.shiftC ? 'rgba(56,189,248,.12)' : 'transparent');
+  g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '.35em').attr('text-anchor', 'end').style('font-size', '12px').style('fill', 'var(--color-fg)').text(d => d.county);
+  g.append('rect').attr('y', 4).attr('height', rowH - 8).attr('rx', 2)
+    .attr('x', d => Math.min(x(0), x(d.shift))).attr('width', d => Math.abs(x(d.shift) - x(0))).style('fill', d => d.shift >= 0 ? '#22b46a' : '#4a7dff');
+  g.append('text').attr('y', rowH / 2).attr('dy', '.35em').style('font-size', '11px').style('fill', 'var(--color-fg)')
+    .attr('x', d => d.shift >= 0 ? x(d.shift) + 4 : x(d.shift) - 4).attr('text-anchor', d => d.shift >= 0 ? 'start' : 'end')
+    .text(d => (d.shift >= 0 ? '+' : '−') + Math.abs(d.shift).toFixed(1));
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top - 4).attr('y2', H - bottom).style('stroke', 'var(--color-fg)');
 });
 </script>
 
