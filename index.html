@@ -1978,6 +1978,22 @@ dash.draw('vill', (el) => {
   c3.append('p').attr('class', 'ev-note').text(notes.join(''));
 });
 </script>
+<script>
+// 上方地圖選了縣市，下方「各縣市變化」（小綠人、小藍人）跟著換成同一縣市
+EV.followShift = () => {
+  if (!EV.sel || EV.sel === EV.shiftC) return;
+  EV.shiftC = EV.sel;
+  const el = document.getElementById('ev-shift');
+  const r = el ? el.getBoundingClientRect() : null;
+  const visible = r && r.top < window.innerHeight && r.bottom > 0;
+  if (visible) EV.shiftPlay = true; else EV.shiftPlayed = false;   // 看不到時先停在 2022，捲到時再跑
+  dash.draw('shift'); dash.draw('shiftAll');
+};
+['pick', 'enterVill', 'enterCouncil'].forEach(k => {
+  const f = EV[k];
+  if (typeof f === 'function') EV[k] = function(){ const out = f.apply(this, arguments); EV.followShift(); return out; };
+});
+</script>
 <script>dash._start();</script>
 </body>
 </html>
